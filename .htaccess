@@ -1,0 +1,18 @@
+Options -Indexes
+RewriteEngine On
+
+# Pass Authorization header to PHP
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Security: Block direct access to SQLite databases, logs, and config files
+<FilesMatch "\.(db|sqlite|sqlite3|log|env|ini)$">
+    Require all denied
+</FilesMatch>
+RewriteRule ^config/ - [F,L]
+
+# Serve existing static files (such as data/images/*) directly
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Route all API, Admin, Login, and Logout requests through router.php
+RewriteRule ^ router.php [QSA,L]
